@@ -16,6 +16,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -513,6 +514,44 @@ public class ControllerOverlay extends RelativeLayout {
         items.add(makePlainItem("dpad", "D-Pad", R.id.dpad_container));
         items.add(makePlainItem("left_analog", "Left stick", R.id.left_analog));
         items.add(makePlainItem("right_analog", "Right stick", R.id.right_analog));
+        disableClipping();
+    }
+
+    // Lets controls be dragged outside the box of the layout they were declared in
+    // (otherwise Android clips them, which made Menu and Start vanish when moved).
+    private void disableClipping() {
+        setClipChildren(false);
+        setClipToPadding(false);
+        for (Item it : items) {
+            if (it.view == null) continue;
+            ViewParent p = it.view.getParent();
+            while (p instanceof ViewGroup && p != this) {
+                ViewGroup g = (ViewGroup) p;
+                g.setClipChildren(false);
+                g.setClipToPadding(false);
+                p = g.getParent();
+            }
+        }
+    }
+
+    // The old "Select Game Folder" button is not shown any more (it is in the edit panel instead).
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        hideFolderButton();
+    }
+
+    private void hideFolderButton() {
+        ViewParent p = getParent();
+        if (!(p instanceof ViewGroup)) return;
+        ViewGroup g = (ViewGroup) p;
+        String label = getContext().getString(R.string.game_folder_str);
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (c instanceof Button && label.contentEquals(((Button) c).getText())) {
+                c.setVisibility(View.GONE);
+            }
+        }
     }
 
     private Item makePlainItem(String key, String label, int viewId) {
@@ -1015,6 +1054,15 @@ public class ControllerOverlay extends RelativeLayout {
                 applyAll();
                 refreshPanel();
                 invalidate();
+            }
+        }));
+        actions.addView(smallButton("Folder", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Context ctx = getContext();
+                if (ctx instanceof SDLActivity) {
+                    ((SDLActivity) ctx).checkAndPickFolder();
+                }
             }
         }));
         actions.addView(smallButton("Cancel", new View.OnClickListener() {
