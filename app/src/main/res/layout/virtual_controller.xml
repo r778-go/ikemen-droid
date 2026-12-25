@@ -70,29 +70,29 @@
 
     <RelativeLayout
         android:id="@+id/button_grid"
-        android:layout_width="320dp"
-        android:layout_height="220dp"
-        android:layout_alignParentRight="true"
-        android:layout_alignParentBottom="true"
-        android:layout_marginRight="10dp"
-        android:layout_marginBottom="55dp"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:splitMotionEvents="true">
 
         <Button android:id="@+id/btn_w" android:text="W"
             android:layout_width="55dp" android:layout_height="55dp"
             android:layout_alignParentRight="true"
-            android:layout_alignParentTop="true"
+            android:layout_alignParentBottom="true"
+            android:layout_marginRight="10dp"
+            android:layout_marginBottom="220dp"
             android:background="@drawable/round_button" />
 
         <Button android:id="@+id/btn_z" android:text="Z"
             android:layout_width="55dp" android:layout_height="55dp"
             android:layout_toLeftOf="@id/btn_w"
+            android:layout_alignTop="@id/btn_w"
             android:layout_marginRight="2dp"
             android:background="@drawable/round_button" />
 
         <Button android:id="@+id/btn_y" android:text="Y"
             android:layout_width="55dp" android:layout_height="55dp"
             android:layout_toLeftOf="@id/btn_z"
+            android:layout_alignTop="@id/btn_w"
             android:layout_marginTop="25dp"
             android:layout_marginRight="2dp"
             android:background="@drawable/round_button" />
@@ -100,6 +100,7 @@
         <Button android:id="@+id/btn_x" android:text="X"
             android:layout_width="55dp" android:layout_height="55dp"
             android:layout_toLeftOf="@id/btn_y"
+            android:layout_alignTop="@id/btn_w"
             android:layout_marginTop="45dp"
             android:layout_marginRight="2dp"
             android:background="@drawable/round_button" />
@@ -108,6 +109,7 @@
             android:layout_width="55dp" android:layout_height="55dp"
             android:layout_alignParentRight="true"
             android:layout_below="@id/btn_w"
+            android:layout_marginRight="10dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/round_button" />
 
@@ -139,10 +141,10 @@
         android:id="@+id/right_analog"
         android:layout_width="125dp"
         android:layout_height="125dp"
-        android:layout_below="@id/button_grid"
+        android:layout_alignParentBottom="true"
         android:layout_alignParentRight="true"
         android:layout_marginRight="34dp"
-        android:layout_marginTop="-120dp"
+        android:layout_marginBottom="50dp"
         app:axisX="2" app:axisY="3" />
 
     <LinearLayout
