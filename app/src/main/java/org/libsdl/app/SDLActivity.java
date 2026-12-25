@@ -520,7 +520,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         }
 
         if (mBasePath.isEmpty()) {
-            checkAndPickFolder();
+            autoPickFolder();
         } else {
             setupContent();
         }
@@ -633,6 +633,49 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                 android.os.Process.killProcess(android.os.Process.myPid());
                 Runtime.getRuntime().exit(0);
             }
+        }
+    }
+
+    // The system folder picker refuses many folders on newer Android versions ("Can't use this folder").
+    // Once the app has "All files access" it can simply use a fixed folder instead:
+    // /storage/emulated/0/.Ikemen_Go if it already exists, otherwise /storage/emulated/0/IkemenGO.
+    private boolean useFixedGameFolder() {
+        try {
+            File root = Environment.getExternalStorageDirectory();
+            File dir = new File(root, ".Ikemen_Go");
+            if (!dir.isDirectory()) {
+                dir = new File(root, "IkemenGO");
+            }
+            if (!dir.exists() && !dir.mkdirs()) {
+                return false;
+            }
+            if (!dir.canWrite()) {
+                return false;
+            }
+            mBasePath = dir.getAbsolutePath();
+            mSharedPrefs.edit().putString(getString(R.string.game_folder_key), mBasePath).commit();
+            Intent intent = getBaseContext().getPackageManager()
+                    .getLaunchIntentForPackage(getBaseContext().getPackageName());
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            // Give some time for the process to DIE
+            android.os.Process.killProcess(android.os.Process.myPid());
+            Runtime.getRuntime().exit(0);
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "Could not use the fixed game folder", e);
+            return false;
+        }
+    }
+
+    // Used when no folder has been chosen yet: ask for "All files access" first, then use the fixed folder.
+    private void autoPickFolder() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            checkAndPickFolder(); // opens the "All files access" settings screen
+            return;
+        }
+        if (!useFixedGameFolder()) {
+            openDirectoryPicker();
         }
     }
 
@@ -774,7 +817,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             if (Environment.isExternalStorageManager()) {
                 // If mBasePath is still empty, let's open the picker now.
                 if (mBasePath == null || mBasePath.isEmpty()) {
-                    openDirectoryPicker();
+                    autoPickFolder();
                 }
             }
         }
